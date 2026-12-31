@@ -1,34 +1,14 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { Manrope } from "next/font/google";
 import { ReleaseBadge } from "@/components/release";
-import SketchHero, { biro } from "./SketchHero";
+import Chalkboard, { Monday, hand } from "./Chalkboard";
 import "./landing.css";
 
 const manrope = Manrope({ subsets: ["latin"] });
 const LOGO_URL = "https://res.cloudinary.com/drh4ma3hj/image/upload/v1779473509/SabiNote_Purple_SVG_tlzlqm.svg";
-
-/** Every claim on this page is true of the product: see /generate, /notes/[id] and /wallet. */
-const STEPS: [title: string, text: string][] = [
-  ["You pick the week.", "Choose your state, class, subject and term. The topic comes from the scheme of work, so there is nothing to copy out."],
-  ["It drafts the plan first.", "Objectives, materials, and each step of the lesson: what you do and what your students do. Correct it before you go on."],
-  ["Then the full note.", "Each sub-topic explained, with worked examples and a summary to put on the board."],
-  ["Edit it, then print it.", "The questions come with their answers. Change any part of the note, then download it as a PDF or a Word file."],
-];
-
-/** An example, shortened. The headings are the ones on the note page. */
-const NOTE: [heading: string, lines: string[]][] = [
-  ["Objectives", ["Say what principal, rate and time mean.", "Work out simple interest from all three."]],
-  ["Lesson presentation", ["Step 1: Musa borrows ₦5,000 and pays back ₦5,500. Ask the class what the extra ₦500 is for."]],
-  ["Subject content", ["₦20,000 at 5% a year for 3 years: 20,000 × 5 × 3 ÷ 100 = ₦3,000"]],
-  ["Board summary", ["Interest = principal × rate × time ÷ 100"]],
-  ["Evaluation questions", ["Find the interest on ₦8,000 at 10% a year for 2 years. Answer: ₦1,600"]],
-  ["Assignment", ["Compare two loans and say which one costs less."]],
-];
-/** How many parts of the note are written by the end of each step. */
-const WRITTEN = [0, 2, 4, 6];
 
 const PARTS = [
   "Objectives", "Previous knowledge", "Entry behaviour", "Instructional materials", "Reference books", "Lesson presentation",
@@ -75,40 +55,21 @@ function Nav() {
 export default function LandingPage() {
   return (
     <div className={`ln ${manrope.className}`}>
+      <noscript><style>{`.ln .cb{height:auto}.ln .cb-view{position:static;height:auto;padding:calc(var(--nav) + 40px) var(--edge) 60px}.ln .cb-view canvas,.ln .cb-lesson,.ln .cb-picks{display:none}.ln .cb-words.cb-words{position:static;opacity:1;visibility:visible;width:auto;max-width:900px;margin:0 0 60px}`}</style></noscript>
       <Nav />
       <main>
-        <SketchHero
-          steps={STEPS.length}
-          inside={(step) => (
-            <div className="ln-spread">
-              <div className="ln-steps">
-                {STEPS.map(([title, text], i) => (
-                  <div key={title} data-on={i === step ? "" : undefined}><h2>{title}</h2><p>{text}</p></div>
-                ))}
-              </div>
-              <div className="ln-note" aria-hidden="true">
-                <div className="ln-note-top"><span>JSS 2</span><span>Mathematics</span><span>Week 5</span><span>40 minutes</span></div>
-                <div className="ln-topic"><span>Topic</span><b className={biro.className}>Simple interest</b></div>
-                {NOTE.map(([heading, lines], i) => (
-                  <div key={heading} className="ln-part" data-on={i < WRITTEN[step] ? "" : undefined} style={{ "--i": i - (WRITTEN[step - 1] ?? 0) } as CSSProperties}>
-                    <strong>{heading}</strong><div>{lines.map((l) => <p key={l}>{l}</p>)}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        >
+        <Chalkboard>
           <h1>You pick the week. SabiNote writes the lesson note.</h1>
           <p>For Nigerian teachers, from Primary 1 to SSS 3. Planned from the scheme of work.</p>
           <div className="ln-actions">
             <Link href="/auth/register" className="ln-button">Write your first note free</Link>
             <Link href="/auth/login" className="ln-link">Log in</Link>
           </div>
-        </SketchHero>
+        </Chalkboard>
 
         <section className="ln-parts" id="more">
           <h2>What is in a note</h2>
-          <ul>{PARTS.map((p) => <li key={p}>{p}</li>)}</ul>
+          <ul className={hand.className}>{PARTS.map((p) => <li key={p}>{p}</li>)}</ul>
           <div>
             <p>Lessons run from 30 to 80 minutes, in any of the three terms. Where SabiNote has your state’s scheme of work it uses that. Where it does not, it uses the national one.</p>
             <p>It is a draft, and it can be wrong. Read it through before class, the way you would check a note from a colleague.</p>
@@ -130,14 +91,13 @@ export default function LandingPage() {
           </table>
         </section>
 
-        <section className="ln-end">
-          <h2>What are you teaching on Monday?</h2>
+        <Monday>
           <p>Any teacher can sign up. Your school does not have to.</p>
           <div className="ln-actions">
             <Link href="/auth/register" className="ln-button">Write your first note free</Link>
             <Link href="/auth/login" className="ln-link">Log in</Link>
           </div>
-        </section>
+        </Monday>
       </main>
       <footer className="ln-footer">
         <nav aria-label="Footer">
